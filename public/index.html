@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>WhoLiked — devine qui a liké</title>
+<style>
+:root{--bg:#0b0b12;--card:#161624;--line:#2a2a40;--txt:#f2f2f7;--mut:#9a9ab0;--a:#ff2d6f;--b:#25f4ee;--ok:#3ddc84;--ko:#ff5a5a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+#app{max-width:520px;margin:0 auto;padding:6px 14px 90px}
+h1{font-size:34px;margin:24px 0 4px;letter-spacing:-1px}
+h1 span{background:linear-gradient(90deg,var(--b),var(--a));-webkit-background-clip:text;color:transparent}
+h2{font-size:18px;margin:18px 0 8px}
+.mut{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+input,textarea,select{width:100%;background:#0f0f1a;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit}
+textarea{min-height:90px;resize:vertical}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:13px 16px;cursor:pointer;background:var(--a);color:#fff;width:100%}
+button.sec{background:#26263a}button.sm{width:auto;padding:8px 12px;font-size:14px}
+button:disabled{opacity:.45}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.pin{font-size:44px;font-weight:900;letter-spacing:8px;text-align:center}
+.pl{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.pl:last-child{border:0}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;flex:none}
+.pl .nm{flex:1}.off{opacity:.4}
+.tag{font-size:12px;padding:3px 8px;border-radius:99px;background:#26263a;color:var(--mut)}
+.vid{position:relative;width:100%;aspect-ratio:9/16;max-height:62vh;margin:0 auto;border-radius:16px;overflow:hidden;background:#000}
+.vid iframe{width:100%;height:100%;border:0}
+.bar{height:6px;background:#26263a;border-radius:9px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--b),var(--a));transition:width .25s linear}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vote{background:#1e1e30;border:2px solid var(--line);display:flex;align-items:center;gap:8px;padding:10px;text-align:left}
+.vote.sel{border-color:var(--b)}.vote.win{border-color:var(--ok);background:#173325}.vote.lose{border-color:var(--ko)}
+.reacts{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;padding:10px;background:linear-gradient(transparent,var(--bg) 40%)}
+.reacts button{width:44px;height:44px;padding:0;font-size:22px;background:#1e1e30;border-radius:50%}
+.fly{position:fixed;bottom:70px;font-size:34px;pointer-events:none;animation:fly 2.4s ease-out forwards;z-index:9}
+.fly small{display:block;font-size:11px;color:var(--mut);text-align:center}
+@keyframes fly{to{transform:translateY(-55vh);opacity:0}}
+.big{font-size:26px;font-weight:900;text-align:center;margin:10px 0}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--ko);padding:10px 16px;border-radius:12px;z-index:10;font-weight:700}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:20px 0}
+.pod div{flex:1;text-align:center;border-radius:12px 12px 0 0;background:#1e1e30;padding:10px 4px}
+details summary{cursor:pointer;color:var(--b);font-size:14px}
+ol{padding-left:20px;margin:6px 0}li{margin:4px 0}
+</style>
+</head>
+<body>
+<div id="app0" style="max-width:520px;margin:0 auto;padding:14px 14px 0"><div id="vh"></div></div>
+<div id="app"></div>
+<div id="re" class="reacts" style="display:none"></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS = {get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const COLORS = ['#ff2d6f','#25f4ee','#ffd23f','#3ddc84','#a46bff','#ff8a3d','#4da3ff','#ff6bd6'];
+const col = id => COLORS[[...id].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length];
+const EMOJIS = ["😂","💀","😳","🔥","😭","👀","🤡","❤️"];
+
+let pid = LS.get('pid'); if(!pid){pid=crypto.randomUUID();LS.set('pid',pid)}
+let name = LS.get('name')||'';
+let myLinks = LS.get('links')||[];
+let room = new URLSearchParams(location.search).get('r');
+room = room ? room.toUpperCase() : null;
+let ws, S = null, myVote = null, tick, lastVid = null, retry = 0;
+
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function send(o){ if(ws&&ws.readyState===1) ws.send(JSON.stringify(o)) }
+
+function connect(){
+  const proto = location.protocol==='https:'?'wss':'ws';
+  ws = new WebSocket(proto+'://'+location.host+'/ws/'+room);
+  ws.onopen = ()=>{ retry=0; send({t:'join',pid,name,links:myLinks}) };
+  ws.onmessage = e=>{
+    const m = JSON.parse(e.data);
+    if(m.t==='state'){ const prevVid = S&&S.cur&&S.cur.vid; S=m; if(!S.cur||S.cur.vid!==prevVid) myVote=null; render(); }
+    else if(m.t==='react') fly(m.e,m.n);
+    else if(m.t==='err') toast(m.msg);
+    else if(m.t==='kicked'){ room=null; S=null; ws.onclose=null; history.replaceState(0,'','/'); toast('Tu as été exclu'); render(); }
+  };
+  ws.onclose = ()=>{ if(!room) return; setTimeout(connect, Math.min(5000, 500*++retry)) };
+}
+
+function go(pin){
+  const n = $('#nm').value.trim(); if(!n) return toast('Entre ton pseudo');
+  name=n; LS.set('name',n); room=pin.toUpperCase();
+  history.replaceState(0,'','?r='+room); connect(); render();
+}
+function newPin(){ const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<5;i++) s+=c[Math.floor(Math.random()*c.length)]; return s }
+
+// ---- Import des likes ----
+const RX = /(?:tiktokv?\.com)\/(?:share\/video|@[^\/\s"]+\/video|video|v)\/(\d{8,25})/g;
+async function addLinks(text){
+  const ids = new Set(myLinks);
+  let m; RX.lastIndex=0; while((m=RX.exec(text))) ids.add(m[1]);
+  const shorts = [...new Set(text.match(/https?:\/\/(?:vm|vt|www)\.tiktok\.com\/(?:t\/)?[A-Za-z0-9]+\/?(?=\s|$)/g)||[])].filter(u=>!/\/video\//.test(u)).slice(0,60);
+  if(shorts.length) toast('Conversion de '+shorts.length+' lien(s) court(s)…');
+  await Promise.all(shorts.map(async u=>{ try{ const r=await (await fetch('/resolve?u='+encodeURIComponent(u))).json(); if(r.id) ids.add(r.id) }catch{} }));
+  const added = ids.size - myLinks.length;
+  myLinks=[...ids].slice(0,500); LS.set('links',myLinks); send({t:'links',links:myLinks});
+  toast(added>0 ? '+'+added+' vidéo(s) ajoutée(s)' : 'Aucun nouveau lien trouvé'); render();
+}
+function importFile(f){ const r=new FileReader(); r.onload=()=>addLinks(r.result); r.readAsText(f) }
+function clearLinks(){ if(!confirm('Effacer tous tes likes ?')) return; myLinks=[]; LS.set('links',[]); send({t:'links',links:[]}); render() }
+
+// ---- Réactions ----
+function fly(e,n){ const d=document.createElement('div'); d.className='fly'; d.style.left=(10+Math.random()*80)+'vw'; d.innerHTML=esc(e)+'<small>'+esc(n)+'</small>'; document.body.appendChild(d); setTimeout(()=>d.remove(),2500) }
+$('#re').innerHTML = EMOJIS.map(e=>'<button onclick="send({t:\'react\',e:\''+e+'\'})">'+e+'</button>').join('');
+
+const P = id => S.players.find(p=>p.id===id) || {name:'?',id:id||'x'};
+const av = p => '<div class="av" style="background:'+col(p.id)+'22;color:'+col(p.id)+'">'+esc((p.name||'?')[0].toUpperCase())+'</div>';
+
+function render(){
+  clearInterval(tick);
+  const app = $('#app');
+  if(!S || !S.cur || (S.phase!=='vote'&&S.phase!=='reveal')){ $('#vh').innerHTML=''; lastVid=null }
+  $('#re').style.display = S && S.phase!=='lobby' ? 'flex' : 'none';
+  if(!room){
+    const pin = new URLSearchParams(location.search).get('r')||'';
+    app.innerHTML = '<h1>Who<span>Liked</span></h1><p class="mut">Le party game TikTok : devine qui a liké la vidéo. Gratuit, illimité, sans compte.</p>'+
+      '<div class="card"><input id="nm" placeholder="Ton pseudo" maxlength="20" value="'+esc(name)+'"></div>'+
+      '<div class="card"><button onclick="go(newPin())">Créer une partie</button></div>'+
+      '<div class="card"><div class="row"><input id="pin" placeholder="PIN" maxlength="8" style="text-transform:uppercase" value="'+esc(pin)+'"><button class="sec" style="flex:none;width:110px" onclick="go($(\'#pin\').value.trim()||\'\')">Rejoindre</button></div></div>';
+    return;
+  }
+  if(!S){ app.innerHTML='<p class="mut" style="text-align:center;margin-top:40vh">Connexion…</p>'; return }
+  const me = S.me, host = S.host===me;
+  const ready = S.players.filter(p=>p.n>0).length;
+
+  if(S.phase==='lobby'){
+    const link = location.origin+'/?r='+room;
+    app.innerHTML =
+      '<p class="mut" style="text-align:center;margin:10px 0 0">PIN de la partie</p><div class="pin">'+room+'</div>'+
+      '<button class="sec" onclick="navigator.share?navigator.share({title:\'WhoLiked\',url:\''+link+'\'}):(navigator.clipboard.writeText(\''+link+'\'),toast(\'Lien copié\'))">📤 Inviter des amis</button>'+
+      '<div class="card"><h2 style="margin-top:0">Joueurs ('+S.players.length+')</h2>'+
+        S.players.map(p=>'<div class="pl '+(p.on?'':'off')+'">'+av(p)+'<div class="nm">'+esc(p.name)+(p.id===S.host?' 👑':'')+(p.id===me?' <span class="mut">(toi)</span>':'')+'</div><span class="tag">'+p.n+' likes</span>'+
+          (host&&p.id!==me?'<button class="sec sm" onclick="send({t:\'kick\',id:\''+p.id+'\'})">✕</button>':'')+'</div>').join('')+'</div>'+
+      '<div class="card"><h2 style="margin-top:0">Tes vidéos likées <span class="tag">'+myLinks.length+'</span></h2>'+
+        '<textarea id="lk" placeholder="Colle ici des liens TikTok (un par ligne ou en vrac)"></textarea>'+
+        '<div class="row" style="margin-top:8px"><button onclick="addLinks($(\'#lk\').value)">Ajouter</button><button class="sec" onclick="$(\'#fi\').click()">📁 Import JSON</button></div>'+
+        '<input type="file" id="fi" accept=".json,.txt" style="display:none" onchange="this.files[0]&&importFile(this.files[0])">'+
+        (myLinks.length?'<button class="sec sm" style="margin-top:8px" onclick="clearLinks()">Tout effacer</button>':'')+
+        '<details style="margin-top:10px"><summary>Comment récupérer mes likes ?</summary><ol class="mut">'+
+          '<li><b>Rapide :</b> TikTok → Profil → onglet ❤️ → ouvre une vidéo → Partager → Copier le lien → colle ici. Répète.</li>'+
+          '<li><b>Tout d\'un coup :</b> TikTok → Paramètres → Compte → Télécharger tes données → format <b>JSON</b>. Quand le fichier est prêt, importe le JSON ici : tous tes likes sont ajoutés.</li>'+
+          '<li>Tes likes sont gardés sur ton appareil pour les prochaines parties.</li></ol></details></div>'+
+      (host?
+        '<div class="card"><h2 style="margin-top:0">Réglages</h2><div class="row"><label class="mut">Manches<input type="number" id="rd" min="1" max="100" value="'+S.cfg.rounds+'" onchange="cfg()"></label>'+
+        '<label class="mut">Secondes<input type="number" id="tm" min="5" max="90" value="'+S.cfg.time+'" onchange="cfg()"></label></div></div>'+
+        '<button '+(ready<2?'disabled':'')+' onclick="send({t:\'start\'})">🚀 Lancer ('+ready+' joueurs prêts)</button>'+(ready<2?'<p class="mut" style="text-align:center">Il faut au moins 2 joueurs avec des likes</p>':'')
+      : '<p class="mut" style="text-align:center">En attente de l\'hôte… ('+S.cfg.rounds+' manches, '+S.cfg.time+' s)</p>');
+    return;
+  }
+
+  if(S.phase==='vote'||S.phase==='reveal'){
+    const c=S.cur, rev=S.phase==='reveal', skew=Date.now()-c.now;
+    if(lastVid!==c.vid){ $('#vh').innerHTML='<div class="vid"><iframe allow="autoplay; encrypted-media; fullscreen" src="https://www.tiktok.com/player/v1/'+c.vid+'?autoplay=1&loop=1&music_info=0&description=0&rel=0"></iframe></div>'; lastVid=c.vid }
+    let h = '<div class="row"><span class="mut">Manche '+S.r+'/'+S.total+'</span>'+(host?'<button class="sec sm" style="flex:none" onclick="send({t:\'end\'})">Terminer</button>':'')+'</div>'+
+      '<div class="bar"><i id="tb"></i></div>';
+    if(!rev){
+      const voted = S.players.filter(p=>p.voted).length;
+      h += '<div class="big" style="font-size:20px">Qui a liké ça ? 🤔</div><div class="grid">'+
+        S.players.map(p=>'<button class="vote '+(myVote===p.id?'sel':'')+'" '+(myVote?'disabled':'')+' onclick="vote(\''+p.id+'\')">'+av(p)+'<span>'+esc(p.name)+'</span></button>').join('')+
+        '</div><p class="mut" style="text-align:center">'+voted+'/'+S.players.filter(p=>p.on).length+' ont voté</p>'+
+        (host?'<button class="sec" onclick="send({t:\'skip\'})">Révéler maintenant</button>':'');
+    } else {
+      const o=P(c.owner);
+      h += '<div class="big">C\'était <span style="color:'+col(o.id)+'">'+esc(o.name)+'</span> !</div><div class="card">'+
+        S.players.map(p=>{ const v=c.votes[p.id], g=c.gain[p.id]||0;
+          return '<div class="pl">'+av(p)+'<div class="nm">'+esc(p.name)+'<div class="mut">'+(p.id===c.owner?'C\'est son like 😏':(v?'a voté '+esc(P(v).name)+(v===c.owner?' ✅':' ❌'):'pas voté 💤'))+'</div></div>'+(g?'<b style="color:var(--ok)">+'+g+'</b>':'')+'</div>' }).join('')+
+        '</div><h2>Classement</h2><div class="card">'+board()+'</div>'+
+        (host?'<button onclick="send({t:\'next\'})">Suivant ➜</button>':'<p class="mut" style="text-align:center">Suite automatique…</p>');
+    }
+    app.innerHTML = h;
+    const T=S.cfg.time*1000;
+    const upd=()=>{ const left=rev?0:Math.max(0,c.ends-(Date.now()-skew)); const b=$('#tb'); if(b) b.style.width=(left/T*100)+'%' };
+    upd(); if(!rev) tick=setInterval(upd,250);
+    return;
+  }
+
+  if(S.phase==='end'){
+    const top=[...S.players].sort((a,b)=>b.score-a.score);
+    const pod=[top[1],top[0],top[2]].map((p,i)=>p?'<div style="height:'+[90,130,70][i]+'px">'+['🥈','🥇','🥉'][i]+'<br><b>'+esc(p.name)+'</b><br><span class="mut">'+p.score+'</span></div>':'<div style="visibility:hidden"></div>').join('');
+    app.innerHTML='<h1 style="text-align:center">🏆 Fin !</h1><div class="pod">'+pod+'</div><div class="card">'+board()+'</div>'+
+      (host?'<button onclick="send({t:\'lobby\'})">🔁 Rejouer</button>':'<p class="mut" style="text-align:center">L\'hôte peut relancer une partie</p>')+
+      '<button class="sec" style="margin-top:8px" onclick="leave()">Quitter</button>';
+  }
+}
+function board(){ return [...S.players].sort((a,b)=>b.score-a.score).map((p,i)=>'<div class="pl">'+'<b style="width:22px">'+(i+1)+'</b>'+av(p)+'<div class="nm">'+esc(p.name)+'</div><b>'+p.score+'</b></div>').join('') }
+function vote(id){ if(myVote) return; myVote=id; send({t:'vote',target:id}); render() }
+function cfg(){ send({t:'cfg',rounds:+$('#rd').value,time:+$('#tm').value}) }
+function leave(){ room=null; S=null; if(ws){ws.onclose=null;ws.close()} history.replaceState(0,'','/'); render() }
+
+if(room && name) connect();
+else if(room) room=null;
+render();
+</script>
+</body>
+</html>
