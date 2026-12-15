@@ -4,46 +4,56 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>WhoLiked — devine qui a liké</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b0b12;--card:#161624;--line:#2a2a40;--txt:#f2f2f7;--mut:#9a9ab0;--a:#ff2d6f;--b:#25f4ee;--ok:#3ddc84;--ko:#ff5a5a}
+:root{--bg:#050505;--card:#1b1b1d;--line:#2c2c30;--txt:#fff;--mut:#9b9ba3;--g:linear-gradient(90deg,#ffb000,#ff5a1f 50%,#ff4fa3);--ok:#3ddc84;--ko:#ff5a5a;--b:#ffb000}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
-#app{max-width:520px;margin:0 auto;padding:6px 14px 90px}
-h1{font-size:34px;margin:24px 0 4px;letter-spacing:-1px}
-h1 span{background:linear-gradient(90deg,var(--b),var(--a));-webkit-background-clip:text;color:transparent}
-h2{font-size:18px;margin:18px 0 8px}
-.mut{color:var(--mut);font-size:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
-input,textarea,select{width:100%;background:#0f0f1a;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit}
-textarea{min-height:90px;resize:vertical}
-button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:13px 16px;cursor:pointer;background:var(--a);color:#fff;width:100%}
-button.sec{background:#26263a}button.sm{width:auto;padding:8px 12px;font-size:14px}
-button:disabled{opacity:.45}
+body{margin:0;color:var(--txt);font:600 16px/1.35 'Baloo 2',system-ui,sans-serif;min-height:100vh;
+ background:repeating-conic-gradient(from 0deg at 50% 38%,#0c0c0c 0 8deg,#050505 8deg 16deg);background-attachment:fixed}
+#app{max-width:480px;margin:0 auto;padding:6px 16px 90px}
+h1{font-size:34px;margin:20px 0 4px;font-weight:800}h2{font-size:20px;margin:16px 0 8px;font-weight:800}
+.mut{color:var(--mut);font-size:14px;font-weight:600}
+.card{background:rgba(35,35,38,.85);border:1px solid var(--line);border-radius:22px;padding:16px;margin:12px 0;backdrop-filter:blur(8px)}
+input,textarea{width:100%;background:#111113;color:#fff;border:1px solid var(--line);border-radius:16px;padding:13px 14px;font:inherit}
+textarea{min-height:80px;resize:vertical}
+button{font:800 18px 'Baloo 2',sans-serif;border:0;border-radius:99px;padding:15px 18px;cursor:pointer;background:var(--g);color:#fff;width:100%;box-shadow:0 6px 22px #ff5a1f40}
+button.sec{background:#2a2a2e;box-shadow:none}button.w{background:#fff;color:#000;box-shadow:none}
+button.sm{width:auto;padding:8px 14px;font-size:14px;box-shadow:none}button:disabled{opacity:.4;box-shadow:none}
+button:active{transform:scale(.98)}
 .row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
-.pin{font-size:44px;font-weight:900;letter-spacing:8px;text-align:center}
-.pl{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
-.pl:last-child{border:0}
-.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;flex:none}
+.home{min-height:92vh;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;padding-bottom:14px}
+.top{position:absolute;top:14px;left:0;right:0;text-align:center;font-weight:800;font-size:22px;color:#ffffffcc}
+.logo{font-size:54px;line-height:.9;text-align:center;font-weight:800;transform:rotate(-4deg);margin:0 0 26px;background:var(--g);-webkit-background-clip:text;color:transparent}
+.me{position:relative;background:rgba(40,40,43,.9);border-radius:28px;padding:34px 18px 16px;text-align:center;margin:20px auto 8px;width:78%}
+.badge{position:absolute;top:-17px;left:50%;transform:translateX(-50%);border:2px solid #d9b46a;background:#1d1a14;color:#f1d79a;border-radius:99px;padding:5px 22px;font-weight:800;letter-spacing:.5px}
+.ava{width:120px;height:120px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font-size:56px;font-weight:800;background:var(--g)}
+.handle{background:transparent!important;border:0!important;text-align:center;font-size:26px!important;font-weight:800;padding:4px!important}
+.pill{border-radius:99px;text-align:center;font-weight:800;font-size:20px;letter-spacing:4px;text-transform:uppercase}
+.sub{text-align:center;font-size:26px;line-height:1.05;font-weight:800;margin:10px 0}
+.pin{font-size:56px;font-weight:800;letter-spacing:10px;text-align:center;background:var(--g);-webkit-background-clip:text;color:transparent;margin:0}
+.pl{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.pl:last-child{border:0}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;flex:none}
 .pl .nm{flex:1}.off{opacity:.4}
-.tag{font-size:12px;padding:3px 8px;border-radius:99px;background:#26263a;color:var(--mut)}
-.vid{position:relative;width:100%;aspect-ratio:9/16;max-height:62vh;margin:0 auto;border-radius:16px;overflow:hidden;background:#000}
+.tag{font-size:13px;padding:3px 10px;border-radius:99px;background:#2a2a2e;color:var(--mut)}
+.vid{position:relative;width:100%;aspect-ratio:9/16;max-height:60vh;margin:0 auto;border-radius:24px;overflow:hidden;background:#000}
 .vid iframe{width:100%;height:100%;border:0}
-.bar{height:6px;background:#26263a;border-radius:9px;overflow:hidden;margin:10px 0}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--b),var(--a));transition:width .25s linear}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.vote{background:#1e1e30;border:2px solid var(--line);display:flex;align-items:center;gap:8px;padding:10px;text-align:left}
-.vote.sel{border-color:var(--b)}.vote.win{border-color:var(--ok);background:#173325}.vote.lose{border-color:var(--ko)}
-.reacts{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;padding:10px;background:linear-gradient(transparent,var(--bg) 40%)}
-.reacts button{width:44px;height:44px;padding:0;font-size:22px;background:#1e1e30;border-radius:50%}
+.bar{height:8px;background:#2a2a2e;border-radius:9px;overflow:hidden;margin:12px 0}
+.bar i{display:block;height:100%;background:var(--g);transition:width .25s linear}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vote{background:#232326;border:2px solid transparent;display:flex;align-items:center;gap:10px;padding:10px 12px;text-align:left;border-radius:20px;font-size:17px;box-shadow:none}
+.vote.sel{border-color:#ff5a1f;background:#3a2218}
+.reacts{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;padding:10px;background:linear-gradient(transparent,#050505 45%)}
+.reacts button{width:44px;height:44px;padding:0;font-size:22px;background:#232326;border-radius:50%;box-shadow:none}
 .fly{position:fixed;bottom:70px;font-size:34px;pointer-events:none;animation:fly 2.4s ease-out forwards;z-index:9}
 .fly small{display:block;font-size:11px;color:var(--mut);text-align:center}
 @keyframes fly{to{transform:translateY(-55vh);opacity:0}}
-.big{font-size:26px;font-weight:900;text-align:center;margin:10px 0}
-.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--ko);padding:10px 16px;border-radius:12px;z-index:10;font-weight:700}
+.big{font-size:30px;font-weight:800;text-align:center;margin:10px 0;line-height:1.05}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#ff4fa3;padding:10px 18px;border-radius:99px;z-index:10;font-weight:800}
 .pod{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:20px 0}
-.pod div{flex:1;text-align:center;border-radius:12px 12px 0 0;background:#1e1e30;padding:10px 4px}
-details summary{cursor:pointer;color:var(--b);font-size:14px}
-ol{padding-left:20px;margin:6px 0}li{margin:4px 0}
+.pod div{flex:1;text-align:center;border-radius:18px 18px 0 0;background:#232326;padding:10px 4px}
+.step{display:flex;gap:12px;align-items:center;margin:10px 0}.step b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--g);display:grid;place-items:center}
+.step>div{flex:1}.step a{color:#ffb000}
+details summary{cursor:pointer;color:#ffb000;font-size:14px}
 </style>
 </head>
 <body>
@@ -90,6 +100,9 @@ function go(pin){
 function newPin(){ const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<5;i++) s+=c[Math.floor(Math.random()*c.length)]; return s }
 
 // ---- Import des likes ----
+const SNIP = String.raw`javascript:(async()=>{const s=new Set();let still=0,last=0;for(let i=0;i<400&&still<6;i++){document.querySelectorAll('a[href*="/video/"]').forEach(a=>{const m=a.href.match(/\/video\/(\d{8,25})/);m&&s.add(m[1])});scrollTo(0,document.body.scrollHeight);await new Promise(r=>setTimeout(r,1200));still=s.size===last?still+1:0;last=s.size}const t=[...s].map(id=>'https://www.tiktok.com/video/'+id).join(String.fromCharCode(10));try{await navigator.clipboard.writeText(t)}catch(e){prompt('Copie ca :',t)}alert(s.size+' likes copies ! Retourne sur WhoLiked et colle.')})()`;
+function copyScript(){ navigator.clipboard.writeText(SNIP).then(()=>toast('Script copié ✅'),()=>prompt('Copie ce script :',SNIP)) }
+
 const RX = /(?:tiktokv?\.com)\/(?:share\/video|@[^\/\s"]+\/video|video|v)\/(\d{8,25})/g;
 async function addLinks(text){
   const ids = new Set(myLinks);
@@ -118,10 +131,12 @@ function render(){
   $('#re').style.display = S && S.phase!=='lobby' ? 'flex' : 'none';
   if(!room){
     const pin = new URLSearchParams(location.search).get('r')||'';
-    app.innerHTML = '<h1>Who<span>Liked</span></h1><p class="mut">Le party game TikTok : devine qui a liké la vidéo. Gratuit, illimité, sans compte.</p>'+
-      '<div class="card"><input id="nm" placeholder="Ton pseudo" maxlength="20" value="'+esc(name)+'"></div>'+
-      '<div class="card"><button onclick="go(newPin())">Créer une partie</button></div>'+
-      '<div class="card"><div class="row"><input id="pin" placeholder="PIN" maxlength="8" style="text-transform:uppercase" value="'+esc(pin)+'"><button class="sec" style="flex:none;width:110px" onclick="go($(\'#pin\').value.trim()||\'\')">Rejoindre</button></div></div>';
+    app.innerHTML = '<div class="home"><div class="top">Who Liked</div><div class="logo">WHO<br>LIKED?</div>'+
+      '<div class="me"><div class="badge">GRATUIT</div><div class="ava">'+esc((name||'?')[0].toUpperCase())+'</div><input id="nm" class="handle" placeholder="@pseudo" maxlength="20" value="'+esc(name)+'" oninput="this.closest(\'.me\').querySelector(\'.ava\').textContent=(this.value[0]||\'?\').toUpperCase()"></div>'+
+      '<div class="sub">Rejoins la partie d\'un ami avec son PIN, ou crée la tienne.</div>'+
+      '<input id="pin" class="pill" placeholder="PIN" maxlength="8" value="'+esc(pin)+'">'+
+      '<button onclick="go($(\'#pin\').value.trim()||\'\')">Rejoindre une partie</button>'+
+      '<button class="w" onclick="go(newPin())">Créer une partie</button></div>';
     return;
   }
   if(!S){ app.innerHTML='<p class="mut" style="text-align:center;margin-top:40vh">Connexion…</p>'; return }
@@ -136,15 +151,14 @@ function render(){
       '<div class="card"><h2 style="margin-top:0">Joueurs ('+S.players.length+')</h2>'+
         S.players.map(p=>'<div class="pl '+(p.on?'':'off')+'">'+av(p)+'<div class="nm">'+esc(p.name)+(p.id===S.host?' 👑':'')+(p.id===me?' <span class="mut">(toi)</span>':'')+'</div><span class="tag">'+p.n+' likes</span>'+
           (host&&p.id!==me?'<button class="sec sm" onclick="send({t:\'kick\',id:\''+p.id+'\'})">✕</button>':'')+'</div>').join('')+'</div>'+
-      '<div class="card"><h2 style="margin-top:0">Tes vidéos likées <span class="tag">'+myLinks.length+'</span></h2>'+
-        '<textarea id="lk" placeholder="Colle ici des liens TikTok (un par ligne ou en vrac)"></textarea>'+
-        '<div class="row" style="margin-top:8px"><button onclick="addLinks($(\'#lk\').value)">Ajouter</button><button class="sec" onclick="$(\'#fi\').click()">📁 Import JSON</button></div>'+
+      '<div class="card"><h2 style="margin-top:0">Tes likes TikTok <span class="tag">'+myLinks.length+'</span></h2>'+
+        '<div class="step"><b>1</b><div>Dans TikTok (navigateur), ouvre ton profil → onglet ❤️ <a href="https://www.tiktok.com/" target="_blank">ouvrir TikTok</a></div></div>'+
+        '<div class="step"><b>2</b><div><button class="sm" onclick="copyScript()">📋 Copier le script</button></div></div>'+
+        '<div class="step"><b>3</b><div>Lance-le (console <i>F12</i> ou favori), attends la fin du défilement auto</div></div>'+
+        '<div class="step"><b>4</b><div><textarea id="lk" placeholder="Colle ici : tout est ajouté d\'un coup" onpaste="setTimeout(()=>addLinks($(\'#lk\').value),50)"></textarea></div></div>'+
+        '<div class="row"><button class="sec sm" onclick="$(\'#fi\').click()">📁 Import JSON TikTok</button>'+(myLinks.length?'<button class="sec sm" onclick="clearLinks()">Tout effacer</button>':'')+'</div>'+
         '<input type="file" id="fi" accept=".json,.txt" style="display:none" onchange="this.files[0]&&importFile(this.files[0])">'+
-        (myLinks.length?'<button class="sec sm" style="margin-top:8px" onclick="clearLinks()">Tout effacer</button>':'')+
-        '<details style="margin-top:10px"><summary>Comment récupérer mes likes ?</summary><ol class="mut">'+
-          '<li><b>Rapide :</b> TikTok → Profil → onglet ❤️ → ouvre une vidéo → Partager → Copier le lien → colle ici. Répète.</li>'+
-          '<li><b>Tout d\'un coup :</b> TikTok → Paramètres → Compte → Télécharger tes données → format <b>JSON</b>. Quand le fichier est prêt, importe le JSON ici : tous tes likes sont ajoutés.</li>'+
-          '<li>Tes likes sont gardés sur ton appareil pour les prochaines parties.</li></ol></details></div>'+
+        '<p class="mut">⚠️ Tes likes doivent être <b>publics</b> : TikTok → Paramètres → Confidentialité → Vidéos likées. Ils restent sur ton appareil pour les prochaines parties.</p></div>'+
       (host?
         '<div class="card"><h2 style="margin-top:0">Réglages</h2><div class="row"><label class="mut">Manches<input type="number" id="rd" min="1" max="100" value="'+S.cfg.rounds+'" onchange="cfg()"></label>'+
         '<label class="mut">Secondes<input type="number" id="tm" min="5" max="90" value="'+S.cfg.time+'" onchange="cfg()"></label></div></div>'+
